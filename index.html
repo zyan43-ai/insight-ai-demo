@@ -165,7 +165,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 
 <!-- SECTION: topbar -->
 <div class="topbar" id="topbar">
-  <span class="event-id" id="tb-event-id">EVT-2025-0042</span>
+  <span class="event-id" id="tb-event-id">EVT-2026-0042</span>
   <span class="sep">|</span>
   <span style="font-size:12px;color:var(--dim)">关联告警:</span>
   <span style="font-size:12px" id="tb-alert">ALT-0817</span>
@@ -175,7 +175,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
   <span class="sep">|</span>
   <span class="tag tag-p1" id="tb-level">中危</span>
   <span class="sep">|</span>
-  <span style="font-size:12px;color:var(--dim)" id="tb-time">2025-12-17 16:30</span>
+  <span style="font-size:12px;color:var(--dim)" id="tb-time">2026-12-16 16:30</span>
   <span style="flex:1"></span>
   <button class="btn" onclick="resetDemo()">重置演示</button>
   <button class="btn" onclick="runScenario(1)">场景1: 降级反转</button>
@@ -282,12 +282,12 @@ const ENGINEERS = [
 
 // History records
 const HISTORY = [
-  {vulnId:'V001',assetId:'AS008',date:'2025-12-10',action:'缓解-限制JNDI',result:'已缓解'},
-  {vulnId:'V001',assetId:'AS008',date:'2025-12-03',action:'缓解-升级日志配置',result:'已缓解'},
-  {vulnId:'V001',assetId:'AS005',date:'2025-11-28',action:'缓解-限制出站',result:'已缓解'},
-  {vulnId:'V001',assetId:'AS002',date:'2025-12-10',action:'缓解-限制JNDI出站',result:'已缓解'},
-  {vulnId:'V001',assetId:'AS002',date:'2025-12-03',action:'缓解-日志配置加固',result:'已缓解'},
-  {vulnId:'V002',assetId:'AS010',date:'2025-12-01',action:'升级Spring版本',result:'已修复'},
+  {vulnId:'V001',assetId:'AS008',date:'2026-12-10',action:'缓解-限制JNDI',result:'已缓解'},
+  {vulnId:'V001',assetId:'AS008',date:'2026-12-04',action:'缓解-升级日志配置',result:'已缓解'},
+  {vulnId:'V001',assetId:'AS005',date:'2026-12-03',action:'缓解-限制出站',result:'已缓解'},
+  {vulnId:'V001',assetId:'AS002',date:'2026-12-11',action:'缓解-限制JNDI出站',result:'已缓解'},
+  {vulnId:'V001',assetId:'AS002',date:'2026-12-05',action:'缓解-日志配置加固',result:'已缓解'},
+  {vulnId:'V002',assetId:'AS010',date:'2026-12-06',action:'升级Spring版本',result:'已修复'},
 ];
 
 // SLA deadlines
@@ -324,7 +324,7 @@ const HistoryRepo = {
 };
 
 function daysSince(dateStr) {
-  const d=new Date(dateStr); const now=new Date('2025-12-17');
+  const d=new Date(dateStr); const now=new Date('2026-12-16');
   return Math.floor((now-d)/(24*3600*1000));
 }
 
@@ -811,12 +811,12 @@ function submitInput() {
 (function initEventList(){
   const list = document.getElementById('eventList');
   const events = [
-    {id:'EVT-0042',status:'处理中',cls:'ei-active',time:'2025-12-17 16:30',title:'CVE-2025-38472 Log4j RCE批量排查',source:'绿盟RSAS'},
-    {id:'EVT-0041',status:'已处理',cls:'ei-done',time:'2025-12-16 09:15',title:'FastJSON反序列化风险确认',source:'微步在线'},
-    {id:'EVT-0040',status:'已处理',cls:'ei-done',time:'2025-12-15 14:00',title:'CVE-2025-22109 Spring DoS',source:'奇安信天眼'},
-    {id:'EVT-0039',status:'处理中',cls:'ei-active',time:'2025-12-17 11:00',title:'多来源漏洞清洗合并任务',source:'人工导入'},
-    {id:'EVT-0038',status:'已处理',cls:'ei-done',time:'2025-12-13 10:30',title:'OpenSSL证书验证漏洞排查',source:'绿盟RSAS'},
-    {id:'EVT-0037',status:'已处理',cls:'ei-done',time:'2025-12-10 08:00',title:'Tomcat AJP请求走私评估',source:'奇安信天眼'},
+    {id:'EVT-0042',status:'处理中',cls:'ei-active',time:'2026-12-16 16:30',title:'CVE-2025-38472 Log4j RCE批量排查',source:'绿盟RSAS'},
+    {id:'EVT-0041',status:'已处理',cls:'ei-done',time:'2026-12-15 09:15',title:'FastJSON反序列化风险确认',source:'微步在线'},
+    {id:'EVT-0040',status:'已处理',cls:'ei-done',time:'2026-12-14 14:00',title:'CVE-2025-22109 Spring DoS',source:'奇安信天眼'},
+    {id:'EVT-0039',status:'处理中',cls:'ei-active',time:'2026-12-16 11:00',title:'多来源漏洞清洗合并任务',source:'人工导入'},
+    {id:'EVT-0038',status:'已处理',cls:'ei-done',time:'2026-12-11 10:30',title:'OpenSSL证书验证漏洞排查',source:'绿盟RSAS'},
+    {id:'EVT-0037',status:'已处理',cls:'ei-done',time:'2026-12-08 08:00',title:'Tomcat AJP请求走私评估',source:'奇安信天眼'},
   ];
   events.forEach(e=>{
     const el = document.createElement('div');
