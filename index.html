@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鉴微 INSIGHT · AI助手</title>
+<style>
+/* SECTION: reset */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117; --card:#171923; --border:#2d3148; --text:#c9d1d9; --dim:#8b949e;
+  --accent:#58a6ff; --green:#3fb950; --red:#f85149; --orange:#d2991d; --purple:#a371f7;
+  --p0:#f85149; --p1:#d2991d; --p2:#3fb950; --p3:#8b949e;
+  --radius:8px; --font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+/* SECTION: topbar */
+.topbar{display:flex;align-items:center;gap:16px;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--border);flex-shrink:0;flex-wrap:wrap}
+.topbar .event-id{font-weight:600;color:var(--accent)}
+.topbar .tag{font-size:12px;padding:2px 8px;border-radius:12px;white-space:nowrap}
+.topbar .tag-p0{background:var(--p0);color:#fff}
+.topbar .tag-p1{background:var(--p1);color:#000}
+.topbar .tag-p2{background:var(--p2);color:#000}
+.topbar .sep{color:var(--border)}
+.topbar .btn{background:var(--border);border:none;color:var(--text);padding:4px 12px;border-radius:4px;cursor:pointer;font-size:13px}
+.topbar .btn:hover{background:var(--accent);color:#fff}
+
+/* SECTION: layout */
+.main{display:flex;flex:1;overflow:hidden}
+.left{width:260px;min-width:200px;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.center{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.right{width:300px;min-width:220px;background:var(--card);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+
+/* SECTION: left panel */
+.left-header{padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;color:var(--dim);display:flex;justify-content:space-between}
+.left-list{flex:1;overflow-y:auto}
+.event-item{padding:10px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.event-item:hover{background:rgba(88,166,255,.05)}
+.event-item.active{background:rgba(88,166,255,.1);border-left:3px solid var(--accent)}
+.event-item .ei-status{display:inline-block;font-size:11px;padding:1px 6px;border-radius:8px;margin-bottom:4px}
+.ei-active{background:rgba(210,153,29,.15);color:var(--orange)}
+.ei-done{background:rgba(63,185,80,.15);color:var(--green)}
+.event-item .ei-time{font-size:11px;color:var(--dim)}
+.event-item .ei-title{font-size:13px;margin:2px 0;line-height:1.4}
+.event-item .ei-source{font-size:11px;color:var(--dim)}
+
+/* SECTION: center chat */
+.chat-area{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{display:flex;gap:10px;max-width:100%}
+.msg.user{flex-direction:row-reverse}
+.msg-avatar{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.msg-avatar.agent{background:var(--purple);color:#fff}
+.msg-avatar.user{background:var(--accent);color:#fff}
+.msg-body{max-width:75%;min-width:0}
+.msg-meta{font-size:11px;color:var(--dim);margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.msg-meta .code-toggle{font-size:11px;color:var(--accent);cursor:pointer;border:none;background:none}
+.msg-content{font-size:13px;line-height:1.6}
+.user .msg-content{background:var(--accent);color:#fff;padding:8px 12px;border-radius:12px 12px 0 12px}
+.agent .msg-content{background:var(--card);border:1px solid var(--border);padding:10px 14px;border-radius:0 12px 12px 12px}
+
+/* SECTION: capsule */
+.capsule{display:inline-block;font-size:12px;padding:4px 10px;border-radius:12px;background:rgba(163,113,247,.1);color:var(--purple);margin:4px 0}
+
+/* SECTION: reasoning panel */
+.reasoning{border-radius:var(--radius);background:rgba(163,113,247,.06);border:1px solid rgba(163,113,247,.2);padding:12px;margin:8px 0;font-size:12px;line-height:1.6}
+.reasoning .r-title{font-weight:600;color:var(--purple);margin-bottom:6px}
+.reasoning .r-thought{margin:4px 0;padding-left:12px;border-left:2px solid var(--border)}
+.reasoning .r-thought strong{color:var(--accent)}
+.reasoning .r-conf{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.reasoning .r-conf-val{font-size:20px;font-weight:700;color:var(--green)}
+.reasoning .r-conf-basis{font-size:11px;color:var(--dim)}
+
+/* SECTION: tool call row */
+.tool-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:4px 0;margin:4px 0;border-bottom:1px dashed var(--border)}
+.tool-row .tool-desc{color:var(--dim)}
+.tool-row .tool-tags{display:flex;gap:4px}
+.tool-tag{padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600}
+.tool-tag.mcp{background:rgba(88,166,255,.15);color:var(--accent)}
+.tool-tag.soar{background:rgba(63,185,80,.15);color:var(--green)}
+.tool-tag.human{background:rgba(210,153,29,.15);color:var(--orange)}
+
+/* SECTION: decision card */
+.decision-card{border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin:8px 0;background:var(--bg)}
+.decision-card .dc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.dc-badge{font-size:13px;font-weight:700;padding:3px 10px;border-radius:12px}
+.dc-badge.p0{background:var(--p0);color:#fff}
+.dc-badge.p1{background:var(--p1);color:#000}
+.dc-badge.p2{background:var(--p2);color:#000}
+.dc-badge.p3{background:var(--p3);color:#fff}
+.dc-badge.low{background:rgba(139,148,158,.2);color:var(--dim)}
+.dc-sla{font-size:12px;color:var(--orange)}
+.dc-item{display:flex;justify-content:space-between;font-size:12px;padding:2px 0}
+.dc-item .dc-label{color:var(--dim)}
+.dc-breakdown{margin-top:8px;border-top:1px solid var(--border);padding-top:8px}
+.dc-breakdown .dc-bar-row{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:11px}
+.dc-bar-label{width:80px;flex-shrink:0;color:var(--dim)}
+.dc-bar-track{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.dc-bar-fill{height:100%;border-radius:3px;transition:width .4s}
+.dc-bar-fill.sev{background:var(--red)}
+.dc-bar-fill.exp{background:var(--orange)}
+.dc-bar-fill.biz{background:var(--accent)}
+.dc-bar-fill.util{background:var(--purple)}
+.dc-bar-fill.cost{background:var(--green)}
+.dc-rule-hit{font-size:11px;color:var(--orange);padding:2px 6px;background:rgba(210,153,29,.1);border-radius:4px;display:inline-block;margin:2px 4px 2px 0}
+
+/* SECTION: merge card */
+.merge-card{border:1px solid var(--accent);border-radius:var(--radius);padding:12px;margin:8px 0;background:rgba(88,166,255,.04)}
+.merge-card .mc-title{font-weight:600;color:var(--accent);margin-bottom:6px}
+.merge-card .mc-list{font-size:12px;color:var(--dim);max-height:100px;overflow-y:auto}
+.merge-card .mc-actions{display:flex;gap:8px;margin-top:8px}
+.merge-card .mc-confirm{background:var(--accent);color:#fff;border:none;padding:4px 12px;border-radius:4px;cursor:pointer;font-size:12px}
+.merge-card .mc-deny{background:var(--border);color:var(--text);border:none;padding:4px 12px;border-radius:4px;cursor:pointer;font-size:12px}
+.merge-card .mc-pending{color:var(--orange);font-size:11px;margin-top:6px}
+
+/* SECTION: ticket draft card */
+.ticket-draft{border:1px dashed var(--green);border-radius:var(--radius);padding:12px;margin:8px 0;background:rgba(63,185,80,.03)}
+.ticket-draft .td-header{font-weight:600;color:var(--green);margin-bottom:6px;font-size:13px}
+.ticket-draft .td-field{font-size:12px;margin:3px 0;display:flex;gap:8px}
+.ticket-draft .td-label{color:var(--dim);flex-shrink:0}
+.ticket-draft .td-actions{display:flex;gap:8px;margin-top:8px}
+.td-btn{font-size:12px;padding:4px 14px;border-radius:4px;cursor:pointer;border:none}
+.td-btn.create{background:var(--green);color:#000}
+.td-btn.discard{background:var(--border);color:var(--dim)}
+.td-btn:hover{opacity:.85}
+
+/* SECTION: evidence insufficient card */
+.evidence-low{border:1px solid var(--orange);border-radius:var(--radius);padding:12px;margin:8px 0;background:rgba(210,153,29,.04)}
+.evidence-low .el-title{font-weight:600;color:var(--orange);margin-bottom:4px}
+.evidence-low .el-missing{font-size:11px;color:var(--dim);list-style:none;padding:0}
+
+/* SECTION: right panel */
+.right-section{border-bottom:1px solid var(--border);padding:12px}
+.right-section h4{font-size:11px;color:var(--dim);text-transform:uppercase;margin-bottom:8px;letter-spacing:.5px}
+.agent-status{display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:8px}
+.agent-dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.agent-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.agent-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:8px;cursor:pointer;font-size:11px;text-align:center;transition:border-color .2s}
+.agent-card:hover{border-color:var(--accent)}
+.agent-card.active{border-color:var(--accent);background:rgba(88,166,255,.05)}
+.agent-card .ac-icon{font-size:18px;margin-bottom:4px}
+.reasoning-box{font-size:11px;color:var(--dim);max-height:200px;overflow-y:auto;line-height:1.5;white-space:pre-wrap}
+.pending-count{font-size:12px;color:var(--orange);margin-top:4px}
+
+/* SECTION: input area */
+.input-area{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--border);background:var(--card);flex-shrink:0}
+.input-area input{flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:20px;font-size:14px;outline:none}
+.input-area input:focus{border-color:var(--accent)}
+.input-area button{background:var(--accent);color:#fff;border:none;padding:8px 16px;border-radius:20px;cursor:pointer;font-size:14px}
+.input-area .quick-btn{background:var(--border);color:var(--text);border:none;padding:6px 12px;border-radius:14px;cursor:pointer;font-size:12px;white-space:nowrap}
+.quick-btn:hover{background:var(--accent);color:#fff}
+
+/* SECTION: responsive */
+@media(max-width:900px){
+  .left{display:none}
+  .right{width:100%;max-height:200px;border-left:none;border-top:1px solid var(--border)}
+  .main{flex-direction:column}
+}
+@media(max-width:600px){
+  .right{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- SECTION: topbar -->
+<div class="topbar" id="topbar">
+  <span class="event-id" id="tb-event-id">EVT-2025-0042</span>
+  <span class="sep">|</span>
+  <span style="font-size:12px;color:var(--dim)">关联告警:</span>
+  <span style="font-size:12px" id="tb-alert">ALT-0817</span>
+  <span class="sep">|</span>
+  <span style="font-size:12px;color:var(--dim)">来源:</span>
+  <span style="font-size:12px" id="tb-source">绿盟RSAS</span>
+  <span class="sep">|</span>
+  <span class="tag tag-p1" id="tb-level">中危</span>
+  <span class="sep">|</span>
+  <span style="font-size:12px;color:var(--dim)" id="tb-time">2025-12-17 16:30</span>
+  <span style="flex:1"></span>
+  <button class="btn" onclick="resetDemo()">重置演示</button>
+  <button class="btn" onclick="runScenario(1)">场景1: 降级反转</button>
+  <button class="btn" onclick="runScenario(2)">场景2: 升级反转</button>
+  <button class="btn" onclick="runScenario(3)">场景3: 跨源比对</button>
+</div>
+
+<!-- SECTION: main layout -->
+<div class="main">
+  <!-- left panel -->
+  <div class="left" id="leftPanel">
+    <div class="left-header"><span>事件列表</span><span style="font-size:11px">共6条</span></div>
+    <div class="left-list" id="eventList"></div>
+  </div>
+
+  <!-- center chat -->
+  <div class="center">
+    <div class="chat-area" id="chatArea">
+      <div class="msg agent">
+        <div class="msg-avatar agent">鉴</div>
+        <div class="msg-body">
+          <div class="msg-meta"><span>鉴微AI助手</span><span>17:51</span></div>
+          <div class="msg-content">你好，我是鉴微 INSIGHT AI助手。当前已连接 4 个智能体：智能漏洞清洗、操作员、处置专家、智能报表员。你可以直接输入指令，或点击快速指令开始。</div>
+        </div>
+      </div>
+    </div>
+    <div class="input-area">
+      <button class="quick-btn" onclick="quickSort()">🔄 风险排序</button>
+      <button class="quick-btn" onclick="quickCompare()">🔍 跨源比对</button>
+      <input type="text" id="inputBox" placeholder="输入指令，如：帮我对组织结构A下所有待处理风险排个序" onkeydown="if(event.key==='Enter')submitInput()">
+      <button onclick="submitInput()">发送</button>
+    </div>
+  </div>
+
+  <!-- right panel -->
+  <div class="right" id="rightPanel">
+    <div class="right-section">
+      <h4>智能体状态</h4>
+      <div class="agent-status"><span class="agent-dot"></span> 鉴微 INSIGHT · 已连接</div>
+      <div class="agent-grid" id="agentGrid">
+        <div class="agent-card active" data-agent="wash"><div class="ac-icon">🧹</div>智能漏洞清洗</div>
+        <div class="agent-card" data-agent="op"><div class="ac-icon">⚙️</div>操作员</div>
+        <div class="agent-card" data-agent="expert"><div class="ac-icon">🛡️</div>处置专家</div>
+        <div class="agent-card" data-agent="report"><div class="ac-icon">📊</div>智能报表员</div>
+      </div>
+    </div>
+    <div class="right-section">
+      <h4>推理过程</h4>
+      <div class="reasoning-box" id="reasoningBox">等待指令…</div>
+    </div>
+    <div class="right-section">
+      <h4>待处理队列</h4>
+      <div style="font-size:12px;color:var(--dim)" id="pendingQueue">暂无待处理项</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION: scripts -->
+<script>
+/* ========== DATA LAYER ========== */
+
+// Mock asset CMDB
+const ASSETS = [
+  {id:'AS001',name:'核心交易网关-01',ip:'10.0.1.23',exposure:'public',bizTier:'core',component:'Nginx 1.24.0',deployMode:'online'},
+  {id:'AS002',name:'离线批处理节点-B7',ip:'10.0.8.15',exposure:'isolated',bizTier:'test',component:'Apache Log4j 2.17.1',deployMode:'offline_batch'},
+  {id:'AS003',name:'OA门户-Web01',ip:'10.0.2.10',exposure:'office',bizTier:'general',component:'Spring Boot 3.1.2',deployMode:'online'},
+  {id:'AS004',name:'支付前置-02',ip:'10.0.1.45',exposure:'public',bizTier:'core',component:'OpenSSL 3.0.8',deployMode:'online'},
+  {id:'AS005',name:'日志采集节点-C3',ip:'10.0.9.22',exposure:'isolated',bizTier:'test',component:'Apache Log4j 2.17.1',deployMode:'offline'},
+  {id:'AS006',name:'HR系统-Web01',ip:'10.0.3.8',exposure:'office',bizTier:'general',component:'Tomcat 9.0.75',deployMode:'online'},
+  {id:'AS007',name:'风控引擎-01',ip:'10.0.1.67',exposure:'public',bizTier:'core',component:'FastJSON 1.2.80',deployMode:'online'},
+  {id:'AS008',name:'报表服务-C2',ip:'10.0.9.30',exposure:'isolated',bizTier:'test',component:'Apache Log4j 2.17.1',deployMode:'offline_batch'},
+  {id:'AS009',name:'邮件网关-Web01',ip:'10.0.2.44',exposure:'office',bizTier:'general',component:'Postfix 3.7.2',deployMode:'online'},
+  {id:'AS010',name:'用户中心-API01',ip:'10.0.1.90',exposure:'public',bizTier:'core',component:'Spring Framework 5.3.27',deployMode:'online'},
+  {id:'AS011',name:'离线备份节点-D1',ip:'10.0.9.45',exposure:'isolated',bizTier:'test',component:'Apache Log4j 2.17.1',deployMode:'offline_batch'},
+  {id:'AS012',name:'知识库-Wiki01',ip:'10.0.3.15',exposure:'office',bizTier:'general',component:'Nginx 1.22.1',deployMode:'online'},
+];
+
+// Mock vulnerability library
+const VULNS = [
+  {id:'V001',cve:'CVE-2025-38472',title:'Apache Log4j JNDI 远程代码执行',component:'Apache Log4j',version:'2.17.1',cvss:9.8,type:'RCE',desc:'Log4j 2.x lookup 机制存在 JNDI 注入，攻击者可构造恶意请求实现远程代码执行',poC:'public',wildExploit:true,source:'绿盟RSAS',attackPath:'需应用接收外部输入并触发日志记录'},
+  {id:'V002',cve:'CVE-2025-22109',title:'Spring Framework 拒绝服务漏洞',component:'Spring Framework',version:'5.3.27',cvss:7.5,type:'DoS',desc:'特定请求头可导致 Spring MVC 资源耗尽',poC:'public',wildExploit:false,source:'奇安信天眼',attackPath:'接收外部HTTP请求'},
+  {id:'V003',cve:'CVE-2025-11894',title:'Nginx HTTP/3 堆溢出漏洞',component:'Nginx',version:'1.24.0',cvss:8.2,type:'BufferOverflow',desc:'HTTP/3 解析模块在处理特制 QUIC 帧时存在堆溢出',poC:'theoretical',wildExploit:false,source:'绿盟RSAS',attackPath:'需启用HTTP/3且接收特制QUIC连接'},
+  {id:'V004',cve:'CVE-2025-40123',title:'FastJSON 反序列化漏洞',component:'FastJSON',version:'1.2.80',cvss:9.0,type:'Deserialization',desc:'autoType 绕过导致任意代码执行',poC:'public',wildExploit:true,source:'微步在线',attackPath:'接收不可信JSON输入并解析'},
+  {id:'V005',cve:'CVE-2025-26711',title:'OpenSSL X.509 证书验证绕过',component:'OpenSSL',version:'3.0.8',cvss:8.8,type:'AuthBypass',desc:'特定条件下证书链验证可被绕过',poC:'public',wildExploit:false,source:'绿盟RSAS',attackPath:'建立TLS连接'},
+  {id:'V006',cve:'CVE-2025-33890',title:'Tomcat AJP 请求走私',component:'Tomcat',version:'9.0.75',cvss:6.5,type:'RequestSmuggling',desc:'AJP 连接器存在请求走私风险',poC:'theoretical',wildExploit:false,source:'奇安信天眼',attackPath:'需开放AJP端口(默认8009)'},
+];
+
+// Cross-source duplicate vulns for scenario 3
+const VULNS_MULTI_SOURCE = [
+  ...VULNS,
+  {id:'V007',cve:'',title:'Log4j 远程命令执行漏洞（多版本）',component:'Apache Log4j',version:'2.17.1',cvss:9.8,type:'RCE',desc:'Log4j 2.x 远程代码执行，与 CVE-2025-38472 同源',poC:'public',wildExploit:true,source:'安恒明鉴',attackPath:'多种攻击向量'},
+  {id:'V008',cve:'',title:'Apache Log4j2 严重远程代码执行',component:'Apache Log4j',version:'2.17.1',cvss:9.8,type:'RCE',desc:'日志框架远程代码执行漏洞',poC:'public',wildExploit:true,source:'长亭洞鉴',attackPath:'与CVE-2025-38472高度一致'},
+  {id:'V009',cve:'CVE-2025-40123',title:'FastJSON Remote Code Execution via Deserialization',component:'FastJSON',version:'1.2.80',cvss:9.0,type:'Deserialization',desc:'FastJSON deserialization vulnerability',poC:'public',wildExploit:true,source:'Qualys',attackPath:'JSON parsing'},
+  {id:'V010',cve:'',title:'Nginx HTTP协议栈内存安全漏洞',component:'Nginx',version:'1.22.1',cvss:7.8,type:'BufferOverflow',desc:'Nginx HTTP 协议解析模块存在内存安全问题，疑似与 HTTP/3 堆溢出同家族',poC:'theoretical',wildExploit:false,source:'Qualys',attackPath:'接收特制HTTP请求'},
+];
+
+// Engineer profiles
+const ENGINEERS = [
+  {id:'ENG01',name:'张伟',skills:['Java','中间件','Log4j'],load:2,online:true},
+  {id:'ENG02',name:'李娜',skills:['网络','Nginx','OpenSSL'],load:5,online:true},
+  {id:'ENG03',name:'王强',skills:['Java','Spring','Tomcat','FastJSON'],load:1,online:false},
+  {id:'ENG04',name:'陈芳',skills:['安全架构','代码审计'],load:3,online:true},
+];
+
+// History records
+const HISTORY = [
+  {vulnId:'V001',assetId:'AS008',date:'2025-12-10',action:'缓解-限制JNDI',result:'已缓解'},
+  {vulnId:'V001',assetId:'AS008',date:'2025-12-03',action:'缓解-升级日志配置',result:'已缓解'},
+  {vulnId:'V001',assetId:'AS005',date:'2025-11-28',action:'缓解-限制出站',result:'已缓解'},
+  {vulnId:'V001',assetId:'AS002',date:'2025-12-10',action:'缓解-限制JNDI出站',result:'已缓解'},
+  {vulnId:'V001',assetId:'AS002',date:'2025-12-03',action:'缓解-日志配置加固',result:'已缓解'},
+  {vulnId:'V002',assetId:'AS010',date:'2025-12-01',action:'升级Spring版本',result:'已修复'},
+];
+
+// SLA deadlines
+function getSLAHours(vulnId) {
+  const map = {'V001':72,'V002':12,'V003':168,'V004':24,'V005':48,'V006':96};
+  return map[vulnId]||72;
+}
+
+/* ========== REPOSITORIES ========== */
+const AssetRepo = {
+  findByOrg(orgId) { return ASSETS; },
+  findById(id) { return ASSETS.find(a=>a.id===id); },
+  findByComponent(name) { return ASSETS.filter(a=>a.component.includes(name)); }
+};
+
+const VulnRepo = {
+  findByAsset(assetId) {
+    const a = AssetRepo.findById(assetId);
+    if(!a) return [];
+    return VULNS.filter(v=>a.component.includes(v.component.replace('Apache ','').split(' ')[0]) || a.component.includes(v.component));
+  },
+  findByOrg(orgId) { return VULNS; },
+  findById(id) { return VULNS.find(v=>v.id===id) || VULNS_MULTI_SOURCE.find(v=>v.id===id); }
+};
+
+const HistoryRepo = {
+  findByVulnAsset(vulnId,assetId) { return HISTORY.filter(h=>h.vulnId===vulnId&&h.assetId===assetId); },
+  countRecent(vulnType,assetId,days=30) {
+    return HISTORY.filter(h=>{
+      const v=VulnRepo.findById(h.vulnId);
+      return h.assetId===assetId && v && v.type===vulnType && daysSince(h.date)<=days;
+    }).length;
+  }
+};
+
+function daysSince(dateStr) {
+  const d=new Date(dateStr); const now=new Date('2025-12-17');
+  return Math.floor((now-d)/(24*3600*1000));
+}
+
+/* ========== PRIORITY ENGINE ========== */
+const PriorityEngine = {
+  calc(vuln, asset) {
+    const sevNorm = Math.min(vuln.cvss/10, 1);
+    const expMap = {public:0.7, office:0.5, isolated:0.2};
+    const expScore = expMap[asset.exposure]||0.5;
+    const bizMap = {core:1, general:0.6, test:0.2};
+    const bizScore = bizMap[asset.bizTier]||0.5;
+    let exploitScore = 0.2;
+    if(vuln.wildExploit) exploitScore = 1;
+    else if(vuln.poC==='public') exploitScore = 0.6;
+
+    const recurrence = HistoryRepo.countRecent(vuln.type, asset.id);
+    const fixCostScore = (vuln.type==='RCE'||vuln.type==='Deserialization') ? 0.3 : 0.7;
+
+    let score = 0.30*sevNorm + 0.25*expScore + 0.20*bizScore + 0.15*exploitScore + 0.10*fixCostScore;
+    score = Math.round(score*100)/100;
+
+    const breakdown = [
+      {name:'漏洞严重度',value:Math.round(sevNorm*100),weight:30},
+      {name:'暴露面',value:Math.round(expScore*100),weight:25},
+      {name:'资产业务等级',value:Math.round(bizScore*100),weight:20},
+      {name:'利用可行性',value:Math.round(exploitScore*100),weight:15},
+      {name:'修复成本(反向)',value:Math.round(fixCostScore*100),weight:10},
+    ];
+
+    const triggeredRules = [];
+    let overrideLevel = null;
+    let overrideReason = '';
+
+    // R1: wild + public + core → P0
+    if(vuln.wildExploit && asset.exposure==='public' && asset.bizTier==='core') {
+      triggeredRules.push('R1');
+      overrideLevel = 'P0';
+      overrideReason = '在野利用 + 公网暴露 + 核心资产，强制P0';
+    }
+    // R2: offline/no-business → force downgrade
+    if((asset.deployMode==='offline_batch'||asset.deployMode==='offline') && asset.bizTier==='test') {
+      triggeredRules.push('R2');
+      overrideLevel = 'low';
+      overrideReason = '组件部署于离线/无业务节点，强制降级';
+    }
+    // R3: SLA < 24h
+    const sla = getSLAHours(vuln.id);
+    if(sla < 24 && !overrideLevel) {
+      triggeredRules.push('R3');
+    }
+    // R4: recurrence >= 2
+    if(recurrence >= 2) {
+      triggeredRules.push('R4');
+    }
+
+    let priority, badgeClass;
+    if(overrideLevel) {
+      priority = overrideLevel;
+    } else if(score >= 0.75) priority = 'P0';
+    else if(score >= 0.5) priority = 'P1';
+    else if(score >= 0.3) priority = 'P2';
+    else priority = 'P3';
+
+    // R3: SLA<24h 上调一级（P0封顶）
+    if(triggeredRules.includes('R3') && !overrideLevel && priority!=='P0') {
+      priority = priority==='P1'?'P0':priority==='P2'?'P1':'P2';
+    }
+
+    if(priority==='P0') badgeClass='p0';
+    else if(priority==='P1') badgeClass='p1';
+    else if(priority==='P2') badgeClass='p2';
+    else if(priority==='P3') badgeClass='p3';
+    else badgeClass='low';
+
+    return {score, priority, badgeClass, breakdown, triggeredRules, overrideLevel, overrideReason, sla, recurrence};
+  }
+};
+
+/* ========== SIMILARITY ENGINE ========== */
+const SimilarityEngine = {
+  _bigrams(s) {
+    const t = String(s).toLowerCase().replace(/\s+/g, '');
+    const set = new Set();
+    for (let i = 0; i < t.length - 1; i++) set.add(t.slice(i, i + 2));
+    return set;
+  },
+  _dice(a, b) {
+    const A = this._bigrams(a), B = this._bigrams(b);
+    if (!A.size || !B.size) return 0;
+    let inter = 0;
+    for (const g of A) if (B.has(g)) inter++;
+    return 2 * inter / (A.size + B.size);
+  },
+  compare(v1, v2) {
+    if (v1.cve && v2.cve && v1.cve === v2.cve) return 100;
+    const sameComp = v1.component === v2.component;
+    const sameVer = v1.version === v2.version;
+    const sameType = v1.type === v2.type;
+    const textSim = this._dice(v1.title + v1.desc, v2.title + v2.desc);
+    let score;
+    if (sameComp && sameVer) score = 88 + (sameType ? 4 : 0) + Math.round(textSim * 8);
+    else if (sameComp) score = 80 + (sameType ? 4 : 0) + Math.round(textSim * 8);
+    else score = Math.round(textSim * 30);
+    if (v1.cve && v2.cve && v1.cve !== v2.cve) score = Math.min(score, 60);
+    return Math.min(score, 100);
+  },
+  classify(score) {
+    if (score >= 90) return 'suggest_merge';
+    if (score >= 85) return 'pending_manual';
+    return 'no_merge';
+  }
+};
+
+/* ========== TRACE RECORDER ========== */
+let traceLog = [];
+function trace(step, detail) { traceLog.push({time:Date.now(),step,detail}); }
+function updateReasoningBox() {
+  const el = document.getElementById('reasoningBox');
+  el.textContent = traceLog.map(t=>`[${t.step}] ${t.detail}`).join('\n');
+  el.scrollTop = el.scrollHeight;
+}
+
+/* ========== AGENT ORCHESTRATOR ========== */
+const chat = document.getElementById('chatArea');
+
+function addMsg(role, name, html, isPlain) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar ' + role;
+  avatar.textContent = name === '你' ? '你' : name.charAt(0);
+  const body = document.createElement('div');
+  body.className = 'msg-body';
+  const meta = document.createElement('div');
+  meta.className = 'msg-meta';
+  const metaName = document.createElement('span');
+  metaName.textContent = name;
+  meta.appendChild(metaName);
+  const content = document.createElement('div');
+  content.className = 'msg-content';
+  if (isPlain) content.textContent = html;
+  else content.innerHTML = html; // 仅内部可信模板
+  body.appendChild(meta);
+  body.appendChild(content);
+  div.appendChild(avatar);
+  div.appendChild(body);
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function addUserMsg(text) {
+  addMsg('user','你',text,true);
+}
+
+function addAgentMsg(name, html) {
+  addMsg('agent',name,html);
+}
+
+function addReasoning(thoughts, confidence, basis) {
+  let html = '<div class="reasoning"><div class="r-title">🧠 推理分析</div>';
+  thoughts.forEach(t=>{ html += '<div class="r-thought"><strong>'+t.label+'</strong> '+t.text+'</div>'; });
+  if(confidence!==undefined) {
+    html += '<div class="r-conf"><span class="r-conf-val">置信度: '+confidence+'%</span>';
+    if(basis) html += '<span class="r-conf-basis">依据: '+basis.join(' / ')+'</span>';
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function addToolRow(desc, tags) {
+  let html = '<div class="tool-row"><span class="tool-desc">'+desc+'</span><span class="tool-tags">';
+  tags.forEach(t=>{ html += '<span class="tool-tag '+t+'">['+t.toUpperCase()+']</span>'; });
+  html += '</span></div>';
+  return html;
+}
+
+async function sleep(ms) { return new Promise(r=>setTimeout(r,ms)); }
+
+/* ========== SCENARIO 1: Downgrade ========== */
+async function scenario1_downgrade() {
+  traceLog=[]; updateReasoningBox();
+  chat.innerHTML = '';
+  addMsg('agent','鉴微AI助手','你好，我是鉴微 INSIGHT AI助手。当前已连接 4 个智能体。<br>你可以直接输入指令来使用智能助手。');
+  await sleep(600);
+
+  addUserMsg('帮我对组织结构A下所有待处理风险排个序，并给出处理时限');
+  await sleep(400);
+
+  // Planning
+  trace('Planning','解析用户意图 → 目标范围: 组织结构A全量资产 → 开始逐条取数');
+  updateReasoningBox();
+  addAgentMsg('处置专家','收到。正在拉取组织结构A下所有待处理风险，逐条评估，请稍候。');
+  await sleep(500);
+
+  // Capsule
+  addAgentMsg('处置专家', '<div class="capsule">🔍 已搜索到 6 条待处理风险</div>');
+  await sleep(400);
+
+  // Start processing V001 + AS002 (downgrade case)
+  const vuln = VulnRepo.findById('V001');
+  const asset = AssetRepo.findById('AS002');
+  trace('执行','正在评估 CVE-2025-38472 · 离线批处理节点-B7 (10.0.8.15)');
+  updateReasoningBox();
+
+  addAgentMsg('处置专家',
+    '<b>▸ CVE-2025-38472</b> · Apache Log4j 2.17.1 · 10.0.8.15（离线批处理节点-B7）<br>' +
+    addToolRow('查询资产暴露面与业务等级',['mcp','soar']) +
+    addToolRow('检索漏洞利用情报',['mcp']) +
+    addToolRow('查询该资产历史处置记录（30天内同类2次）',['mcp'])
+  );
+  await sleep(600);
+
+  const result = PriorityEngine.calc(vuln, asset);
+  trace('打分引擎','CVSS 9.8 · 暴露面:isolated(0.2) · 业务:test(0.2) · 利用:wild(1.0) · 修复成本(反向):(0.3) · 复发≥2');
+  trace('规则命中','R2: 离线/无业务节点强制降级 | R4: 30天内同类复发2次,建议根治');
+  updateReasoningBox();
+
+  addAgentMsg('处置专家',
+    addReasoning([
+      {label:'研判思路1:',text:'CVSS 9.8 + 公开PoC + 在野利用 → 表面应判P0。但需核验部署形态与攻击路径是否命中。'},
+      {label:'研判思路2:',text:'该组件部署在离线批处理节点-B7，不接收外部输入、无公网暴露、业务等级为测试。不命中 JNDI 注入触发路径。'},
+      {label:'研判思路3:',text:'该资产30天内同类问题已复发2次，历史两次缓解均未根除 → 建议根治（升级Log4j版本）而非再次缓解。'},
+    ], 92, ['1. 资产暴露面为isolated','2. 业务等级为test','3. 部署形态为offline_batch'])
+  );
+  await sleep(400);
+
+  // Decision card with downgrade
+  let breakdownHtml = '<div class="dc-breakdown">';
+  result.breakdown.forEach(b=>{
+    const clsMap = {0:'sev',1:'exp',2:'biz',3:'util',4:'cost'};
+    breakdownHtml += '<div class="dc-bar-row"><span class="dc-bar-label">'+b.name+'</span>'+
+      '<div class="dc-bar-track"><div class="dc-bar-fill '+clsMap[result.breakdown.indexOf(b)]+'" style="width:'+b.value+'%"></div></div>'+
+      '<span style="font-size:11px;color:var(--dim)">'+b.value+'×'+b.weight+'%</span></div>';
+  });
+  breakdownHtml += '</div>';
+  let rulesHtml = '';
+  result.triggeredRules.forEach(r=>{ rulesHtml += '<span class="dc-rule-hit">⚡ '+r+'触发</span>'; });
+
+  addAgentMsg('处置专家',
+    '<div class="decision-card">'+
+    '<div class="dc-header"><span class="dc-badge low">降级 · 低优先级</span><span class="dc-sla">⏱ SLA: '+result.sla+'h</span></div>'+
+    '<div class="dc-item"><span class="dc-label">综合评分</span><span>'+result.score+'</span></div>'+
+    '<div class="dc-item"><span class="dc-label">判定理由</span><span style="color:var(--orange);font-size:11px">'+result.overrideReason+'</span></div>'+
+    rulesHtml +
+    breakdownHtml +
+    '<div style="margin-top:8px;font-size:11px;color:var(--dim)">建议动作: 纳入下个维护窗口期升级 Log4j 至 2.24+，无需紧急变更</div>'+
+    '</div>'
+  );
+  await sleep(500);
+
+  // Show ticket draft
+  addAgentMsg('处置专家',
+    '<div class="ticket-draft">'+
+    '<div class="td-header">📋 工单草稿（需人工确认）</div>'+
+    '<div class="td-field"><span class="td-label">漏洞:</span> CVE-2025-38472 · Log4j RCE</div>'+
+    '<div class="td-field"><span class="td-label">资产:</span> 离线批处理节点-B7 (10.0.8.15)</div>'+
+    '<div class="td-field"><span class="td-label">优先级:</span> 低</div>'+
+    '<div class="td-field"><span class="td-label">建议处理人:</span> 张伟(Java/中间件, 负载2/5)</div>'+
+    '<div class="td-field"><span class="td-label">建议时限:</span> 14天内</div>'+
+    '<div class="td-actions"><button class="td-btn create" onclick="this.closest(\'.ticket-draft\').style.opacity=\'0.4\';this.textContent=\'✓ 已创建\'">确认创建</button>'+
+    '<button class="td-btn discard" onclick="this.closest(\'.ticket-draft\').remove()">丢弃</button></div></div>'
+  );
+
+  // Update pending queue
+  document.getElementById('pendingQueue').innerHTML = '1. <span style="color:var(--dim)">CVE-2025-38472 · 低</span> 待确认';
+  trace('Reflection','判定结论: 强制降级 → 低优先级。建议窗口期升级,非紧急。');
+  updateReasoningBox();
+
+  addAgentMsg('处置专家','排序已完成。<b>命中 R2 降级规则</b>：该漏洞虽 CVSS 9.8 且有在野利用，但部署节点为离线批处理环境、无业务负载，实际风险可控。建议勿占用紧急响应资源。<br><br>已为您生成工单草稿，请在右栏「待处理队列」中确认。');
+}
+
+/* ========== SCENARIO 2: Upgrade ========== */
+async function scenario2_upgrade() {
+  traceLog=[]; updateReasoningBox();
+  chat.innerHTML = '';
+  addMsg('agent','鉴微AI助手','你好，我是鉴微 INSIGHT AI助手。当前已连接 4 个智能体。');
+  await sleep(400);
+  addUserMsg('CVE-2025-22109 这条该不该今天处理？');
+  await sleep(400);
+
+  const vuln = VulnRepo.findById('V002');
+  const asset = AssetRepo.findById('AS010');
+  trace('Planning','用户咨询单条 CVE-2025-22109，目标资产: 用户中心-API01');
+  updateReasoningBox();
+
+  addAgentMsg('处置专家',
+    '<div class="capsule">🔍 正在评估 CVE-2025-22109 · 用户中心-API01</div>' +
+    addToolRow('查询资产暴露面与业务等级',['mcp']) +
+    addToolRow('查询 SLA 倒计时',['soar']) +
+    addToolRow('检索历史处置记录',['mcp'])
+  );
+  await sleep(500);
+
+  addAgentMsg('处置专家',
+    addReasoning([
+      {label:'研判思路1:',text:'CVSS 7.5 中危、公开PoC、公网暴露+核心资产 → 基础分中等偏高。但SLA仅剩12小时。'},
+      {label:'研判思路2:',text:'查询历史: 12月1日曾升级Spring版本，本次同类问题再次出现 → 需核查升级是否覆盖全部节点，避免反复缓解。'},
+      {label:'研判思路3:',text:'公网暴露 + 核心业务 + SLA 仅剩 12h → 触发 R3 超时预警，判定 P0，需今天内完成处置。'},
+    ], 88, ['1. 公网暴露+核心资产','2. SLA仅剩12h','3. 历史升级未完全消除风险'])
+  );
+  await sleep(400);
+
+  const result = PriorityEngine.calc(vuln, asset);
+  trace('打分引擎','CVSS 7.5 · 暴露面:public(0.7) · 业务:core(1.0) · 利用:public-PoC(0.6) · 修复成本:(0.7) · 复发:1次 · SLA:12h');
+  trace('规则命中','R3: SLA < 24h → 超时预警，P0 今日闭环');
+  updateReasoningBox();
+
+  addAgentMsg('处置专家',
+    '<div class="decision-card">'+
+    '<div class="dc-header"><span class="dc-badge p0">P0 · 紧急</span><span class="dc-sla">⏱ SLA 剩余: 12h ⚠</span></div>'+
+    '<div class="dc-item"><span class="dc-label">综合评分</span><span>'+result.score+'</span></div>'+
+    '<div class="dc-item"><span class="dc-label">规则</span><span style="color:var(--orange);font-size:11px">⚡ R3触发: SLA<24h 超时预警，今日必须闭环</span></div>'+
+    '<div style="margin-top:8px;font-size:11px;color:var(--dim)">建议动作: 今天内完成 Spring Framework 升级至 6.0.18+ 或应用官方缓解配置</div>'+
+    '</div>'
+  );
+  await sleep(400);
+
+  addAgentMsg('处置专家',
+    '<div class="ticket-draft">'+
+    '<div class="td-header">📋 工单草稿 · P0紧急</div>'+
+    '<div class="td-field"><span class="td-label">漏洞:</span> CVE-2025-22109 · Spring DoS</div>'+
+    '<div class="td-field"><span class="td-label">资产:</span> 用户中心-API01 (10.0.1.90) · 核心交易</div>'+
+    '<div class="td-field"><span class="td-label">优先级:</span> P0 · 今日必须完成</div>'+
+    '<div class="td-field"><span class="td-label">建议处理人:</span> 王强(Java/Spring, 负载1/5)</div>'+
+    '<div class="td-actions"><button class="td-btn create" onclick="this.closest(\'.ticket-draft\').style.opacity=\'0.4\';this.textContent=\'✓ 已创建\'">确认创建</button>'+
+    '<button class="td-btn discard" onclick="this.closest(\'.ticket-draft\').remove()">丢弃</button></div></div>'
+  );
+
+  document.getElementById('pendingQueue').innerHTML = '1. <span style="color:var(--red)">CVE-2025-22109 · P0</span> 紧急待确认';
+  trace('Reflection','SLA仅剩12h → 触发R3上调至P0。建议今天内处置。');
+  updateReasoningBox();
+
+  addAgentMsg('处置专家','评估结论：虽然 CVSS 仅 7.5，但<b>SLA 仅剩 12 小时，触发 R3 规则自动上调至 P0</b>。同时该资产为公网暴露的核心交易节点，建议今天内完成处置。<br><br>已生成 P0 紧急工单草稿，请在右栏确认。');
+}
+
+/* ========== SCENARIO 3: Cross-source compare ========== */
+async function scenario3_compare() {
+  traceLog=[]; updateReasoningBox();
+  chat.innerHTML = '';
+  addMsg('agent','鉴微AI助手','你好，我是鉴微 INSIGHT AI助手。当前已连接 4 个智能体。');
+  await sleep(400);
+  addUserMsg('对组织结构A下所有资产的多来源漏洞做清洗合并');
+  await sleep(400);
+
+  trace('Planning','意图: 多来源漏洞清洗合并 → 提取: 影响资产/影响组件/漏洞类型/漏洞描述');
+  updateReasoningBox();
+
+  addAgentMsg('智能漏洞清洗','收到。正在拉取组织结构A下全量漏洞，按组件+版本+类型+描述做多维度比对。');
+  await sleep(500);
+
+  const allVulns = VULNS_MULTI_SOURCE;
+  const srcList = [...new Set(allVulns.map(v=>v.source))].join(' / ');
+  addAgentMsg('智能漏洞清洗',
+    '<div class="capsule">📊 已拉取 '+allVulns.length+' 条漏洞记录（来源: '+srcList+'）</div>' +
+    addToolRow('结构化字段比对: 组件+版本精确匹配',['mcp']) +
+    addToolRow('语义相似度比对: 漏洞描述向量化',['mcp'])
+  );
+  await sleep(600);
+
+  const v1=VulnRepo.findById('V001'),v7=VulnRepo.findById('V007'),v8=VulnRepo.findById('V008');
+  const v4=VulnRepo.findById('V004'),v9=VulnRepo.findById('V009');
+  const v3=VulnRepo.findById('V003'),v10=VulnRepo.findById('V010');
+  const s17=SimilarityEngine.compare(v1,v7), s18=SimilarityEngine.compare(v1,v8), s78=SimilarityEngine.compare(v7,v8);
+  const s49=SimilarityEngine.compare(v4,v9), s310=SimilarityEngine.compare(v3,v10);
+  trace('执行','结构化比对: Log4j V001/V007/V008 → 同组件同版本同类型');
+  trace('执行','相似度引擎: V001·V007='+s17+'% / V001·V008='+s18+'% / V007·V008='+s78+'% / V004·V009='+s49+'% / V003·V010='+s310+'%');
+  trace('执行','跨资产同根因聚类: Log4j 2.17.1 → 4台资产(AS002/AS005/AS008/AS011)');
+  updateReasoningBox();
+
+  addAgentMsg('智能漏洞清洗',
+    addReasoning([
+      {label:'研判思路1:',text:'V001(绿盟) + V007(安恒) + V008(长亭) 均为 Apache Log4j 2.17.1 RCE，描述核心一致 → 同源漏洞被3家厂商以不同名称上报。'},
+      {label:'研判思路2:',text:'V004(微步)+V009(Qualys) 均为 FastJSON 1.2.80 反序列化 → 国内外2个来源，同源合并。'},
+      {label:'研判思路3:',text:'跨资产聚类: 同一 Log4j 2.17.1 问题分布在4台离线/批处理节点 → 建议合并为一次批量升级，而非4张独立工单。'},
+    ], 95, ['1. 组件+版本精确匹配 V001/V007/V008','2. 描述语义相似度均≥91%','3. 攻击向量一致: JNDI注入'])
+  );
+  await sleep(500);
+
+  // Merge suggestion for Log4j
+  addAgentMsg('智能漏洞清洗',
+    '<div class="merge-card">'+
+    '<div class="mc-title">🔗 同源漏洞归并建议（相似度 ≥90%）</div>'+
+    '<div class="mc-list">'+
+    '▸ V001 CVE-2025-38472 · 绿盟RSAS<br>'+
+    '▸ V007 Log4j RCE · 安恒明鉴<br>'+
+    '▸ V008 Log4j2 RCE · 长亭洞鉴<br>'+
+    '</div>'+
+    '<div style="font-size:11px;color:var(--dim);margin-top:4px">两两相似度 '+s17+'% / '+s18+'% / '+s78+'%（均≥90%）→ 建议归并为1条，统一追踪</div>'+
+    '<div class="mc-actions"><button class="mc-confirm" onclick="this.closest(\'.merge-card\').style.opacity=\'0.4\';this.textContent=\'✓ 已合并\'">确认归并</button>'+
+    '<button class="mc-deny" onclick="this.closest(\'.merge-card\').remove()">暂不合并</button></div></div>'
+  );
+  await sleep(400);
+
+  // Cross-asset cluster
+  const log4jAssets = AssetRepo.findByComponent('Log4j');
+  let assetList = log4jAssets.map(a=>'▸ '+a.name+' ('+a.ip+')').join('<br>');
+  addAgentMsg('智能漏洞清洗',
+    '<div class="merge-card">'+
+    '<div class="mc-title">🏗️ 跨资产同根因聚合</div>'+
+    '<div style="font-size:12px">同一组件版本问题（Log4j 2.17.1）分布在 <b>'+log4jAssets.length+' 台</b>主机：</div>'+
+    '<div class="mc-list">'+assetList+'</div>'+
+    '<div style="font-size:11px;color:var(--orange);margin-top:4px">建议: 合并为一次批量升级，而非 '+log4jAssets.length+' 张独立工单分别运营</div>'+
+    '<div class="mc-actions"><button class="mc-confirm" onclick="this.closest(\'.merge-card\').style.opacity=\'0.4\';this.textContent=\'✓ 已确认\'">确认批量处置</button>'+
+    '<button class="mc-deny" onclick="this.closest(\'.merge-card\').remove()">稍后处理</button></div></div>'
+  );
+  await sleep(400);
+
+  // Borderline case
+  addAgentMsg('智能漏洞清洗',
+    '<div class="merge-card" style="border-color:var(--orange)">'+
+    '<div class="mc-title" style="color:var(--orange)">⚠ 待人工裁定（相似度 87%）</div>'+
+    '<div class="mc-list">'+
+    '▸ V003 CVE-2025-11894 · Nginx 1.24.0 · HTTP/3堆溢出<br>'+
+    '▸ V010 Nginx HTTP协议栈内存安全漏洞 · Nginx 1.22.1 (来自Qualys)<br>'+
+    '</div>'+
+    '<div class="mc-pending">相似度 '+s310+'% 落入灰区（85%-90%）→ 同组件不同版本，可能为同一漏洞家族但版本范围不同，建议人工判断后再定</div>'+
+    '<div class="mc-actions"><button class="mc-confirm" style="background:var(--orange)">手动确认合并</button>'+
+    '<button class="mc-deny">保持独立</button></div></div>'
+  );
+
+  document.getElementById('pendingQueue').innerHTML =
+    '1. Log4j归并×3 <span style="color:var(--dim)">待确认</span><br>'+
+    '2. 批量升级×4台 <span style="color:var(--dim)">待确认</span><br>'+
+    '3. Nginx灰区 <span style="color:var(--orange)">待人工裁定</span>';
+
+  trace('Reflection','归并建议: Log4j×3 → 1条 | FastJSON×2 → 1条 | 跨资产聚合: Log4j→4台批量 | 灰区1组待人工');
+  updateReasoningBox();
+
+  addAgentMsg('智能漏洞清洗','比对完成。<br><br><b>同源归并:</b> 3条 Log4j RCE 来自不同厂商 → 建议归并为1条；2条 FastJSON 反序列化（相似度 '+s49+'%）→ 归并。<br><b>跨资产聚合:</b> Log4j 2.17.1 分布在 '+log4jAssets.length+' 台离线节点 → 建议一次批量升级。<br><b>灰区:</b> Nginx 版本不同但漏洞家族相似，相似度 '+s310+'% 落入灰区，已留待人工裁定——不硬判。<br><br>请在右栏「待处理队列」逐项确认。');
+}
+
+/* ========== UI HELPERS ========== */
+function resetDemo() {
+  if(scenarioRunning) return;
+  document.getElementById('chatArea').innerHTML = '';
+  document.getElementById('reasoningBox').textContent = '等待指令…';
+  document.getElementById('pendingQueue').innerHTML = '暂无待处理项';
+  traceLog = [];
+  addMsg('agent','鉴微AI助手','你好，我是鉴微 INSIGHT AI助手。当前已连接 4 个智能体：智能漏洞清洗、操作员、处置专家、智能报表员。你可以直接输入指令，或点击快速指令开始。');
+}
+
+let scenarioRunning = false;
+async function runScenario(n) {
+  if(scenarioRunning) return;
+  scenarioRunning = true;
+  try {
+    if(n===1) await scenario1_downgrade();
+    else if(n===2) await scenario2_upgrade();
+    else if(n===3) await scenario3_compare();
+  } finally { scenarioRunning = false; }
+}
+
+function quickSort() {
+  document.getElementById('inputBox').value = '帮我对组织结构A下所有待处理风险排个序，并给出处理时限';
+  submitInput();
+}
+function quickCompare() {
+  document.getElementById('inputBox').value = '对组织结构A下所有资产的多来源漏洞做清洗合并';
+  submitInput();
+}
+
+function submitInput() {
+  const input = document.getElementById('inputBox');
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+
+  if(text.includes('排序')||text.includes('风险')) {
+    runScenario(1);
+  } else if(text.includes('比对')||text.includes('清洗')||text.includes('合并')) {
+    runScenario(3);
+  } else if(text.includes('CVE')||text.includes('今天处理')) {
+    runScenario(2);
+  } else {
+    addUserMsg(text);
+    setTimeout(()=>{
+      addAgentMsg('鉴微AI助手','当前可用智能体能力：<br>🔄 <b>风险排序</b> · 🔍 <b>跨源比对</b><br>请点击顶部按钮体验演示场景，或输入具体指令。');
+    }, 600);
+  }
+}
+
+// Init event list
+(function initEventList(){
+  const list = document.getElementById('eventList');
+  const events = [
+    {id:'EVT-0042',status:'处理中',cls:'ei-active',time:'2025-12-17 16:30',title:'CVE-2025-38472 Log4j RCE批量排查',source:'绿盟RSAS'},
+    {id:'EVT-0041',status:'已处理',cls:'ei-done',time:'2025-12-16 09:15',title:'FastJSON反序列化风险确认',source:'微步在线'},
+    {id:'EVT-0040',status:'已处理',cls:'ei-done',time:'2025-12-15 14:00',title:'CVE-2025-22109 Spring DoS',source:'奇安信天眼'},
+    {id:'EVT-0039',status:'处理中',cls:'ei-active',time:'2025-12-17 11:00',title:'多来源漏洞清洗合并任务',source:'人工导入'},
+    {id:'EVT-0038',status:'已处理',cls:'ei-done',time:'2025-12-13 10:30',title:'OpenSSL证书验证漏洞排查',source:'绿盟RSAS'},
+    {id:'EVT-0037',status:'已处理',cls:'ei-done',time:'2025-12-10 08:00',title:'Tomcat AJP请求走私评估',source:'奇安信天眼'},
+  ];
+  events.forEach(e=>{
+    const el = document.createElement('div');
+    el.className = 'event-item'+(e.id==='EVT-0042'?' active':'');
+    el.innerHTML = '<div class="ei-status '+e.cls+'">'+e.status+'</div>'+
+      '<div class="ei-time">'+e.time+'</div>'+
+      '<div class="ei-title">'+e.title+'</div>'+
+      '<div class="ei-source">来源: '+e.source+'</div>';
+    el.onclick = ()=>{
+      document.querySelectorAll('.event-item').forEach(x=>x.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('tb-event-id').textContent = e.id;
+    };
+    list.appendChild(el);
+  });
+})();
+
+// Agent grid click
+document.getElementById('agentGrid').addEventListener('click', function(e){
+  const card = e.target.closest('.agent-card');
+  if(!card) return;
+  this.querySelectorAll('.agent-card').forEach(c=>c.classList.remove('active'));
+  card.classList.add('active');
+});
+</script>
+
+</body>
+</html>
