@@ -8,9 +8,9 @@
 /* SECTION: reset */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#0f1117; --card:#171923; --border:#2d3148; --text:#c9d1d9; --dim:#8b949e;
-  --accent:#58a6ff; --green:#3fb950; --red:#f85149; --orange:#d2991d; --purple:#a371f7;
-  --p0:#f85149; --p1:#d2991d; --p2:#3fb950; --p3:#8b949e;
+  --bg:#f4f6fb; --card:#ffffff; --border:#e3e8f2; --text:#22293a; --dim:#7c8698;
+  --accent:#2f6bff; --green:#18a058; --red:#e5484d; --orange:#e6a23c; --purple:#5b6cff;
+  --p0:#e5484d; --p1:#e6a23c; --p2:#18a058; --p3:#8b949e;
   --radius:8px; --font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
 }
 body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;flex-direction:column}
@@ -20,8 +20,8 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 .topbar .event-id{font-weight:600;color:var(--accent)}
 .topbar .tag{font-size:12px;padding:2px 8px;border-radius:12px;white-space:nowrap}
 .topbar .tag-p0{background:var(--p0);color:#fff}
-.topbar .tag-p1{background:var(--p1);color:#000}
-.topbar .tag-p2{background:var(--p2);color:#000}
+.topbar .tag-p1{background:var(--p1);color:#fff}
+.topbar .tag-p2{background:var(--p2);color:#fff}
 .topbar .sep{color:var(--border)}
 .topbar .btn{background:var(--border);border:none;color:var(--text);padding:4px 12px;border-radius:4px;cursor:pointer;font-size:13px}
 .topbar .btn:hover{background:var(--accent);color:#fff}
@@ -35,12 +35,12 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 /* SECTION: left panel */
 .left-header{padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;color:var(--dim);display:flex;justify-content:space-between}
 .left-list{flex:1;overflow-y:auto}
-.event-item{padding:10px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
-.event-item:hover{background:rgba(88,166,255,.05)}
-.event-item.active{background:rgba(88,166,255,.1);border-left:3px solid var(--accent)}
+.event-item{padding:10px 12px;margin:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);cursor:pointer;transition:background .15s}
+.event-item:hover{background:rgba(47,107,255,.05)}
+.event-item.active{background:rgba(47,107,255,.1);border-left:3px solid var(--accent)}
 .event-item .ei-status{display:inline-block;font-size:11px;padding:1px 6px;border-radius:8px;margin-bottom:4px}
-.ei-active{background:rgba(210,153,29,.15);color:var(--orange)}
-.ei-done{background:rgba(63,185,80,.15);color:var(--green)}
+.ei-active{background:rgba(230,162,60,.15);color:var(--orange)}
+.ei-done{background:rgba(24,160,88,.15);color:var(--green)}
 .event-item .ei-time{font-size:11px;color:var(--dim)}
 .event-item .ei-title{font-size:13px;margin:2px 0;line-height:1.4}
 .event-item .ei-source{font-size:11px;color:var(--dim)}
@@ -50,7 +50,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 .msg{display:flex;gap:10px;max-width:100%}
 .msg.user{flex-direction:row-reverse}
 .msg-avatar{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
-.msg-avatar.agent{background:var(--purple);color:#fff}
+.msg-avatar.agent{background:rgba(47,107,255,.12);color:var(--accent)}
 .msg-avatar.user{background:var(--accent);color:#fff}
 .msg-body{max-width:75%;min-width:0}
 .msg-meta{font-size:11px;color:var(--dim);margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
@@ -60,10 +60,10 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 .agent .msg-content{background:var(--card);border:1px solid var(--border);padding:10px 14px;border-radius:0 12px 12px 12px}
 
 /* SECTION: capsule */
-.capsule{display:inline-block;font-size:12px;padding:4px 10px;border-radius:12px;background:rgba(163,113,247,.1);color:var(--purple);margin:4px 0}
+.capsule{display:inline-block;font-size:12px;padding:4px 10px;border-radius:12px;background:rgba(91,108,255,.1);color:var(--purple);margin:4px 0}
 
 /* SECTION: reasoning panel */
-.reasoning{border-radius:var(--radius);background:rgba(163,113,247,.06);border:1px solid rgba(163,113,247,.2);padding:12px;margin:8px 0;font-size:12px;line-height:1.6}
+.reasoning{border-radius:var(--radius);background:rgba(91,108,255,.06);border:1px solid rgba(91,108,255,.2);padding:12px;margin:8px 0;font-size:12px;line-height:1.6}
 .reasoning .r-title{font-weight:600;color:var(--purple);margin-bottom:6px}
 .reasoning .r-thought{margin:4px 0;padding-left:12px;border-left:2px solid var(--border)}
 .reasoning .r-thought strong{color:var(--accent)}
@@ -76,17 +76,17 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 .tool-row .tool-desc{color:var(--dim)}
 .tool-row .tool-tags{display:flex;gap:4px}
 .tool-tag{padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600}
-.tool-tag.mcp{background:rgba(88,166,255,.15);color:var(--accent)}
-.tool-tag.soar{background:rgba(63,185,80,.15);color:var(--green)}
-.tool-tag.human{background:rgba(210,153,29,.15);color:var(--orange)}
+.tool-tag.mcp{background:rgba(47,107,255,.15);color:var(--accent)}
+.tool-tag.soar{background:rgba(24,160,88,.15);color:var(--green)}
+.tool-tag.human{background:rgba(230,162,60,.15);color:var(--orange)}
 
 /* SECTION: decision card */
 .decision-card{border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin:8px 0;background:var(--bg)}
 .decision-card .dc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .dc-badge{font-size:13px;font-weight:700;padding:3px 10px;border-radius:12px}
 .dc-badge.p0{background:var(--p0);color:#fff}
-.dc-badge.p1{background:var(--p1);color:#000}
-.dc-badge.p2{background:var(--p2);color:#000}
+.dc-badge.p1{background:var(--p1);color:#fff}
+.dc-badge.p2{background:var(--p2);color:#fff}
 .dc-badge.p3{background:var(--p3);color:#fff}
 .dc-badge.low{background:rgba(139,148,158,.2);color:var(--dim)}
 .dc-sla{font-size:12px;color:var(--orange)}
@@ -102,10 +102,10 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 .dc-bar-fill.biz{background:var(--accent)}
 .dc-bar-fill.util{background:var(--purple)}
 .dc-bar-fill.cost{background:var(--green)}
-.dc-rule-hit{font-size:11px;color:var(--orange);padding:2px 6px;background:rgba(210,153,29,.1);border-radius:4px;display:inline-block;margin:2px 4px 2px 0}
+.dc-rule-hit{font-size:11px;color:var(--orange);padding:2px 6px;background:rgba(230,162,60,.1);border-radius:4px;display:inline-block;margin:2px 4px 2px 0}
 
 /* SECTION: merge card */
-.merge-card{border:1px solid var(--accent);border-radius:var(--radius);padding:12px;margin:8px 0;background:rgba(88,166,255,.04)}
+.merge-card{border:1px solid var(--accent);border-radius:var(--radius);padding:12px;margin:8px 0;background:rgba(47,107,255,.04)}
 .merge-card .mc-title{font-weight:600;color:var(--accent);margin-bottom:6px}
 .merge-card .mc-list{font-size:12px;color:var(--dim);max-height:100px;overflow-y:auto}
 .merge-card .mc-actions{display:flex;gap:8px;margin-top:8px}
@@ -114,18 +114,18 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 .merge-card .mc-pending{color:var(--orange);font-size:11px;margin-top:6px}
 
 /* SECTION: ticket draft card */
-.ticket-draft{border:1px dashed var(--green);border-radius:var(--radius);padding:12px;margin:8px 0;background:rgba(63,185,80,.03)}
+.ticket-draft{border:1px dashed var(--green);border-radius:var(--radius);padding:12px;margin:8px 0;background:rgba(24,160,88,.03)}
 .ticket-draft .td-header{font-weight:600;color:var(--green);margin-bottom:6px;font-size:13px}
 .ticket-draft .td-field{font-size:12px;margin:3px 0;display:flex;gap:8px}
 .ticket-draft .td-label{color:var(--dim);flex-shrink:0}
 .ticket-draft .td-actions{display:flex;gap:8px;margin-top:8px}
 .td-btn{font-size:12px;padding:4px 14px;border-radius:4px;cursor:pointer;border:none}
-.td-btn.create{background:var(--green);color:#000}
+.td-btn.create{background:var(--green);color:#fff}
 .td-btn.discard{background:var(--border);color:var(--dim)}
 .td-btn:hover{opacity:.85}
 
 /* SECTION: evidence insufficient card */
-.evidence-low{border:1px solid var(--orange);border-radius:var(--radius);padding:12px;margin:8px 0;background:rgba(210,153,29,.04)}
+.evidence-low{border:1px solid var(--orange);border-radius:var(--radius);padding:12px;margin:8px 0;background:rgba(230,162,60,.04)}
 .evidence-low .el-title{font-weight:600;color:var(--orange);margin-bottom:4px}
 .evidence-low .el-missing{font-size:11px;color:var(--dim);list-style:none;padding:0}
 
@@ -137,7 +137,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 .agent-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .agent-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:8px;cursor:pointer;font-size:11px;text-align:center;transition:border-color .2s}
 .agent-card:hover{border-color:var(--accent)}
-.agent-card.active{border-color:var(--accent);background:rgba(88,166,255,.05)}
+.agent-card.active{border-color:var(--accent);background:rgba(47,107,255,.05)}
 .agent-card .ac-icon{font-size:18px;margin-bottom:4px}
 .reasoning-box{font-size:11px;color:var(--dim);max-height:200px;overflow-y:auto;line-height:1.5;white-space:pre-wrap}
 .pending-count{font-size:12px;color:var(--orange);margin-top:4px}
@@ -150,6 +150,41 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 .input-area .quick-btn{background:var(--border);color:var(--text);border:none;padding:6px 12px;border-radius:14px;cursor:pointer;font-size:12px;white-space:nowrap}
 .quick-btn:hover{background:var(--accent);color:#fff}
 
+/* SECTION: home (main system event center) */
+.home{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.home-head{display:flex;align-items:center;gap:16px;padding:14px 24px;background:var(--card);border-bottom:1px solid var(--border);flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{width:36px;height:36px;border-radius:10px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.brand-name{font-size:17px;font-weight:800;color:var(--accent)}
+.brand-sub{font-size:11px;color:var(--dim)}
+.home-nav{display:flex;gap:4px;margin-left:24px}
+.home-nav span{font-size:13px;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+.home-nav span.on{color:var(--accent);background:rgba(47,107,255,.08);font-weight:600}
+.home-body{flex:1;overflow-y:auto;padding:20px 24px}
+.home-title{font-size:15px;font-weight:700;margin-bottom:4px}
+.home-tip{font-size:12px;color:var(--dim);margin-bottom:14px}
+.home-tip b{color:var(--accent)}
+table.evt-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden;font-size:12px}
+.evt-table th{background:#f0f4ff;color:var(--dim);text-align:left;padding:9px 12px;font-weight:600}
+.evt-table td{padding:10px 12px;border-top:1px solid var(--border);vertical-align:middle}
+.lvl{font-size:11px;padding:2px 8px;border-radius:10px;color:#fff;white-space:nowrap}
+.lvl.high{background:var(--red)} .lvl.mid{background:var(--orange)} .lvl.low{background:var(--green)}
+.ai-entry{background:var(--accent);color:#fff;border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:12px;white-space:nowrap}
+.ai-entry:hover{opacity:.88}
+.ai-ghost{background:none;border:1px solid var(--accent);color:var(--accent);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;white-space:nowrap}
+.ctx-chip{font-size:11px;color:var(--accent);background:rgba(47,107,255,.08);padding:2px 8px;border-radius:10px}
+
+/* SECTION: batch ticket card */
+.batch-card{border:1px solid var(--accent);border-radius:var(--radius);padding:12px;margin:8px 0;background:rgba(47,107,255,.03)}
+.batch-card .bc-title{font-weight:700;color:var(--accent);margin-bottom:8px;font-size:13px}
+.bc-group{border:1px solid var(--border);border-radius:6px;padding:8px;margin:6px 0;background:var(--card)}
+.bc-ghead{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;margin-bottom:4px}
+.bc-assign{color:var(--accent);font-weight:600;white-space:nowrap}
+.bc-assets{font-size:11px;color:var(--dim);line-height:1.6}
+.bc-note{font-size:11px;color:var(--orange);margin-top:2px}
+.bc-sum{font-size:12px;margin-top:6px}
+.bc-actions{display:flex;gap:8px;margin-top:8px}
+
 /* SECTION: responsive */
 @media(max-width:900px){
   .left{display:none}
@@ -158,13 +193,34 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
 }
 @media(max-width:600px){
   .right{display:none}
+  .home-nav{display:none}
 }
 </style>
 </head>
 <body>
 
+<!-- SECTION: home (main system event center) -->
+<div class="home" id="homeView">
+  <div class="home-head">
+    <div class="brand"><div class="brand-logo">鉴</div><div><div class="brand-name">鉴微 INSIGHT</div><div class="brand-sub">安全运营平台 · 事件中心</div></div></div>
+    <div class="home-nav"><span class="on">事件中心</span><span>资产管理</span><span>漏洞库</span><span>工单中心</span><span>报表</span></div>
+    <span style="flex:1"></span>
+    <button class="ai-ghost" onclick="openAssistant(null)">🤖 直接打开 AI 助手</button>
+  </div>
+  <div class="home-body">
+    <div class="home-title">安全事件列表</div>
+    <div class="home-tip">点击事件行的 <b>AI 研判</b>，即可带着该事件的上下文进入 AI 助手对话页；助手与主系统共用同一套事件数据。</div>
+    <table class="evt-table">
+      <thead><tr><th>事件ID</th><th>等级</th><th>事件标题</th><th>来源</th><th>创建时间</th><th>状态</th><th>操作</th></tr></thead>
+      <tbody id="homeTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
 <!-- SECTION: topbar -->
-<div class="topbar" id="topbar">
+<div class="topbar" id="topbar" style="display:none">
+  <button class="btn" onclick="goHome()">← 事件中心</button>
+  <span class="ctx-chip" id="tb-ctx" style="display:none"></span>
   <span class="event-id" id="tb-event-id">EVT-2026-0042</span>
   <span class="sep">|</span>
   <span style="font-size:12px;color:var(--dim)">关联告警:</span>
@@ -181,10 +237,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
   <button class="btn" onclick="runScenario(1)">场景1: 降级反转</button>
   <button class="btn" onclick="runScenario(2)">场景2: 升级反转</button>
   <button class="btn" onclick="runScenario(3)">场景3: 跨源比对</button>
+  <button class="btn" onclick="runScenario(4)">场景4: 批量派单</button>
 </div>
 
 <!-- SECTION: main layout -->
-<div class="main">
+<div class="main" id="assistantView" style="display:none">
   <!-- left panel -->
   <div class="left" id="leftPanel">
     <div class="left-header"><span>事件列表</span><span style="font-size:11px">共6条</span></div>
@@ -205,6 +262,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh
     <div class="input-area">
       <button class="quick-btn" onclick="quickSort()">🔄 风险排序</button>
       <button class="quick-btn" onclick="quickCompare()">🔍 跨源比对</button>
+      <button class="quick-btn" onclick="quickBatch()">📦 批量派单</button>
       <input type="text" id="inputBox" placeholder="输入指令，如：帮我对组织结构A下所有待处理风险排个序" onkeydown="if(event.key==='Enter')submitInput()">
       <button onclick="submitInput()">发送</button>
     </div>
@@ -295,6 +353,16 @@ function getSLAHours(vulnId) {
   const map = {'V001':72,'V002':12,'V003':168,'V004':24,'V005':48,'V006':96};
   return map[vulnId]||72;
 }
+
+// Main-system event center records (shared with assistant left list)
+const EVENTS = [
+  {id:'EVT-0042',status:'处理中',cls:'ei-active',level:'高危',lvlCls:'high',time:'2026-12-16 16:30',title:'CVE-2025-38472 Log4j RCE批量排查',source:'绿盟RSAS',scenario:4,alert:'ALT-0817',tbLevel:'高危',tbTag:'tag-p0'},
+  {id:'EVT-0041',status:'已处理',cls:'ei-done',level:'高危',lvlCls:'high',time:'2026-12-15 09:15',title:'FastJSON反序列化风险确认',source:'微步在线',scenario:1,alert:'ALT-0812',tbLevel:'高危',tbTag:'tag-p0'},
+  {id:'EVT-0040',status:'已处理',cls:'ei-done',level:'中危',lvlCls:'mid',time:'2026-12-14 14:00',title:'CVE-2025-22109 Spring DoS',source:'奇安信天眼',scenario:2,alert:'ALT-0806',tbLevel:'中危',tbTag:'tag-p1'},
+  {id:'EVT-0039',status:'处理中',cls:'ei-active',level:'中危',lvlCls:'mid',time:'2026-12-16 11:00',title:'多来源漏洞清洗合并任务',source:'人工导入',scenario:3,alert:'无',tbLevel:'中危',tbTag:'tag-p1'},
+  {id:'EVT-0038',status:'已处理',cls:'ei-done',level:'中危',lvlCls:'mid',time:'2026-12-11 10:30',title:'OpenSSL证书验证漏洞排查',source:'绿盟RSAS',scenario:1,alert:'ALT-0790',tbLevel:'中危',tbTag:'tag-p1'},
+  {id:'EVT-0037',status:'已处理',cls:'ei-done',level:'低危',lvlCls:'low',time:'2026-12-08 08:00',title:'Tomcat AJP请求走私评估',source:'奇安信天眼',scenario:1,alert:'ALT-0771',tbLevel:'低危',tbTag:'tag-p2'},
+];
 
 /* ========== REPOSITORIES ========== */
 const AssetRepo = {
@@ -622,7 +690,7 @@ async function scenario2_upgrade() {
   addAgentMsg('处置专家',
     addReasoning([
       {label:'研判思路1:',text:'CVSS 7.5 中危、公开PoC、公网暴露+核心资产 → 基础分中等偏高。但SLA仅剩12小时。'},
-      {label:'研判思路2:',text:'查询历史: 12月1日曾升级Spring版本，本次同类问题再次出现 → 需核查升级是否覆盖全部节点，避免反复缓解。'},
+      {label:'研判思路2:',text:'查询历史: 12月6日曾升级Spring版本，本次同类问题再次出现 → 需核查升级是否覆盖全部节点，避免反复缓解。'},
       {label:'研判思路3:',text:'公网暴露 + 核心业务 + SLA 仅剩 12h → 触发 R3 超时预警，判定 P0，需今天内完成处置。'},
     ], 88, ['1. 公网暴露+核心资产','2. SLA仅剩12h','3. 历史升级未完全消除风险'])
   );
@@ -757,6 +825,78 @@ async function scenario3_compare() {
   addAgentMsg('智能漏洞清洗','比对完成。<br><br><b>同源归并:</b> 3条 Log4j RCE 来自不同厂商 → 建议归并为1条；2条 FastJSON 反序列化（相似度 '+s49+'%）→ 归并。<br><b>跨资产聚合:</b> Log4j 2.17.1 分布在 '+log4jAssets.length+' 台离线节点 → 建议一次批量升级。<br><b>灰区:</b> Nginx 版本不同但漏洞家族相似，相似度 '+s310+'% 落入灰区，已留待人工裁定——不硬判。<br><br>请在右栏「待处理队列」逐项确认。');
 }
 
+/* ========== SCENARIO 4: Grouped batch dispatch ========== */
+async function scenario4_batch() {
+  traceLog=[]; updateReasoningBox();
+  chat.innerHTML = '';
+  addMsg('agent','鉴微AI助手','你好，我是鉴微 INSIGHT AI助手。当前已连接 4 个智能体。');
+  await sleep(400);
+  addUserMsg('这批待处理漏洞不要一条一张工单，按智能分类批量派发工单');
+  await sleep(400);
+
+  trace('Planning','意图: 批量派单 → 聚类键: 根因(组件+版本) × 处置策略 × 技能组 → 生成工单包');
+  updateReasoningBox();
+  addAgentMsg('操作员','收到。正在对 9 条待处理漏洞按「同根因 × 同处置策略」聚类，再按技能组与负载匹配处理人。');
+  await sleep(500);
+
+  const log4jAssets = AssetRepo.findByComponent('Log4j');
+  addAgentMsg('操作员',
+    '<div class="capsule">📦 9 条漏洞 → 聚为 4 个工单包（而非 9 张独立工单）</div>' +
+    addToolRow('跨资产同根因聚类: 组件+版本+攻击向量',['mcp']) +
+    addToolRow('匹配工程师技能组与当前负载',['mcp']) +
+    addToolRow('SOAR 批量创建工单包（待人工确认）',['soar','human'])
+  );
+  await sleep(600);
+
+  addAgentMsg('操作员',
+    addReasoning([
+      {label:'分组思路1:',text:'Log4j 2.17.1 同根因分布在4台离线/批处理节点 → 合并为1个批量升级工单包，一次变更覆盖4台，避免4张工单重复运营。'},
+      {label:'分组思路2:',text:'FastJSON 反序列化在野利用+公网核心 → 单独 P0 紧急包；王强技能匹配但当前离线 → 按技能+在线+负载改派张伟。'},
+      {label:'分组思路3:',text:'Nginx 两条版本不同、灰区未裁定 → 不并入批量包，保持独立待人工；其余按组件技能归入网络运维包。'},
+    ], 93, ['1. 同组件+版本+攻击向量聚类','2. 技能组匹配+在线状态+负载','3. 灰区不硬判、不混入批量'])
+  );
+  await sleep(500);
+
+  const g1assets = log4jAssets.map(a=>a.name+' ('+a.ip+')').join('、');
+  addAgentMsg('操作员',
+    '<div class="batch-card">'+
+    '<div class="bc-title">📦 批量工单草稿 · 4 个工单包 / 覆盖 7 台资产（需人工确认）</div>'+
+    '<div class="bc-group"><div class="bc-ghead"><span>包1 · Log4j 批量升级 ×4台 · 低（R2降级）</span><span class="bc-assign">→ 张伟 · Java/中间件 · 负载2/5</span></div>'+
+    '<div class="bc-assets">'+g1assets+'</div>'+
+    '<div class="bc-note">同根因一次变更 · 建议时限14天 · 纳入维护窗口</div></div>'+
+    '<div class="bc-group"><div class="bc-ghead"><span>包2 · FastJSON 紧急修复 ×1台 · P0（R1）</span><span class="bc-assign">→ 张伟（王强离线，按负载改派）</span></div>'+
+    '<div class="bc-assets">风控引擎-01 (10.0.1.67) · 在野利用+公网核心</div>'+
+    '<div class="bc-note">SLA 24h · 今日闭环</div></div>'+
+    '<div class="bc-group"><div class="bc-ghead"><span>包3 · 网络组件加固 ×2台 · P1</span><span class="bc-assign">→ 李娜 · 网络/Nginx/OpenSSL · 负载5/5</span></div>'+
+    '<div class="bc-assets">核心交易网关-01 (10.0.1.23)、支付前置-02 (10.0.1.45)</div>'+
+    '<div class="bc-note">李娜负载已满 → 建议时限48h或协调分担</div></div>'+
+    '<div class="bc-group"><div class="bc-ghead"><span>包4 · 办公网Web加固 ×2台 · P2</span><span class="bc-assign">→ 陈芳 · 安全架构 · 负载3/5</span></div>'+
+    '<div class="bc-assets">HR系统-Web01 (10.0.3.8)、邮件网关-Web01 (10.0.2.44)</div>'+
+    '<div class="bc-note">建议时限7天</div></div>'+
+    '<div class="bc-sum">⚠ 未入包: Nginx 灰区1组（待人工裁定）、Spring DoS 已由场景2单独P0跟踪</div>'+
+    '<div class="bc-actions"><button class="mc-confirm" onclick="confirmBatch(this)">一键创建4个工单包</button>'+
+    '<button class="mc-deny" onclick="this.closest(\'.batch-card\').remove()">丢弃</button></div></div>'
+  );
+
+  document.getElementById('pendingQueue').innerHTML =
+    '1. 工单包×4 <span style="color:var(--dim)">待一键确认</span><br>'+
+    '2. Nginx灰区 <span style="color:var(--orange)">待人工裁定</span>';
+  trace('Reflection','9条漏洞 → 4个工单包: 同根因批量1 + 紧急1 + 技能分组2；灰区不混入批量。');
+  updateReasoningBox();
+
+  addAgentMsg('操作员','分组完成：<b>同根因批量、紧急单独、按技能组派发</b>，9 条漏洞只需 4 个工单包。灰区与已单独跟踪项不混入批量，避免误并。<br><br>确认后将在工单中心生成 4 个工单包，每包内资产共享同一处置方案与验收标准。');
+}
+
+function confirmBatch(btn) {
+  const card = btn.closest('.batch-card');
+  card.style.opacity = '0.4';
+  btn.textContent = '✓ 已创建4个工单包';
+  document.getElementById('pendingQueue').innerHTML =
+    '1. 工单包×4 <span style="color:var(--green)">已创建</span><br>'+
+    '2. Nginx灰区 <span style="color:var(--orange)">待人工裁定</span>';
+  addAgentMsg('智能报表员','📊 已同步工单中心：4 个工单包（覆盖7台资产）创建成功，处理人与时限已写入；灰区1组仍待人工裁定。');
+}
+
 /* ========== UI HELPERS ========== */
 function resetDemo() {
   if(scenarioRunning) return;
@@ -764,6 +904,8 @@ function resetDemo() {
   document.getElementById('reasoningBox').textContent = '等待指令…';
   document.getElementById('pendingQueue').innerHTML = '暂无待处理项';
   traceLog = [];
+  const chip = document.getElementById('tb-ctx');
+  chip.style.display = 'none'; chip.textContent = '';
   addMsg('agent','鉴微AI助手','你好，我是鉴微 INSIGHT AI助手。当前已连接 4 个智能体：智能漏洞清洗、操作员、处置专家、智能报表员。你可以直接输入指令，或点击快速指令开始。');
 }
 
@@ -775,6 +917,7 @@ async function runScenario(n) {
     if(n===1) await scenario1_downgrade();
     else if(n===2) await scenario2_upgrade();
     else if(n===3) await scenario3_compare();
+    else if(n===4) await scenario4_batch();
   } finally { scenarioRunning = false; }
 }
 
@@ -786,6 +929,10 @@ function quickCompare() {
   document.getElementById('inputBox').value = '对组织结构A下所有资产的多来源漏洞做清洗合并';
   submitInput();
 }
+function quickBatch() {
+  document.getElementById('inputBox').value = '这批待处理漏洞不要一条一张工单，按智能分类批量派发工单';
+  submitInput();
+}
 
 function submitInput() {
   const input = document.getElementById('inputBox');
@@ -793,7 +940,9 @@ function submitInput() {
   if(!text) return;
   input.value = '';
 
-  if(text.includes('排序')||text.includes('风险')) {
+  if(text.includes('批量')||text.includes('派单')||text.includes('派发')) {
+    runScenario(4);
+  } else if(text.includes('排序')||text.includes('风险')) {
     runScenario(1);
   } else if(text.includes('比对')||text.includes('清洗')||text.includes('合并')) {
     runScenario(3);
@@ -807,28 +956,71 @@ function submitInput() {
   }
 }
 
-// Init event list
-(function initEventList(){
+/* ========== VIEW SWITCH & EVENT ENTRY ========== */
+function setActiveEvent(id) {
+  document.querySelectorAll('.event-item').forEach(x=>x.classList.toggle('active', x.dataset.id===id));
+}
+
+function syncTopbar(e) {
+  document.getElementById('tb-event-id').textContent = 'EVT-2026-'+e.id.slice(4);
+  document.getElementById('tb-alert').textContent = e.alert;
+  document.getElementById('tb-source').textContent = e.source;
+  const lv = document.getElementById('tb-level');
+  lv.textContent = e.tbLevel; lv.className = 'tag '+e.tbTag;
+  document.getElementById('tb-time').textContent = e.time;
+}
+
+function openAssistant(evtId) {
+  document.getElementById('homeView').style.display = 'none';
+  document.getElementById('topbar').style.display = 'flex';
+  document.getElementById('assistantView').style.display = 'flex';
+  const chip = document.getElementById('tb-ctx');
+  if(evtId) {
+    const e = EVENTS.find(x=>x.id===evtId);
+    syncTopbar(e); setActiveEvent(evtId);
+    chip.textContent = '来自事件中心 · '+evtId; chip.style.display = 'inline-block';
+    resetDemo();
+    addAgentMsg('鉴微AI助手','已从主系统事件中心进入，上下文事件: <b>'+evtId+' · '+e.title+'</b>（来源: '+e.source+'）。<br>已预填与该事件匹配的研判指令，点击下方快捷指令或直接发送即可开始。');
+    const preset = {1:'帮我对组织结构A下所有待处理风险排个序，并给出处理时限',2:'CVE-2025-22109 这条该不该今天处理？',3:'对组织结构A下所有资产的多来源漏洞做清洗合并',4:'这批待处理漏洞不要一条一张工单，按智能分类批量派发工单'};
+    document.getElementById('inputBox').value = preset[e.scenario]||'';
+  } else {
+    chip.style.display = 'none';
+    resetDemo();
+  }
+}
+
+function goHome() {
+  if(scenarioRunning) return;
+  document.getElementById('homeView').style.display = 'flex';
+  document.getElementById('topbar').style.display = 'none';
+  document.getElementById('assistantView').style.display = 'none';
+}
+
+// Init: main-system table + assistant left list (same data source)
+(function initEventViews(){
+  const tbody = document.getElementById('homeTableBody');
   const list = document.getElementById('eventList');
-  const events = [
-    {id:'EVT-0042',status:'处理中',cls:'ei-active',time:'2026-12-16 16:30',title:'CVE-2025-38472 Log4j RCE批量排查',source:'绿盟RSAS'},
-    {id:'EVT-0041',status:'已处理',cls:'ei-done',time:'2026-12-15 09:15',title:'FastJSON反序列化风险确认',source:'微步在线'},
-    {id:'EVT-0040',status:'已处理',cls:'ei-done',time:'2026-12-14 14:00',title:'CVE-2025-22109 Spring DoS',source:'奇安信天眼'},
-    {id:'EVT-0039',status:'处理中',cls:'ei-active',time:'2026-12-16 11:00',title:'多来源漏洞清洗合并任务',source:'人工导入'},
-    {id:'EVT-0038',status:'已处理',cls:'ei-done',time:'2026-12-11 10:30',title:'OpenSSL证书验证漏洞排查',source:'绿盟RSAS'},
-    {id:'EVT-0037',status:'已处理',cls:'ei-done',time:'2026-12-08 08:00',title:'Tomcat AJP请求走私评估',source:'奇安信天眼'},
-  ];
-  events.forEach(e=>{
+  EVENTS.forEach(e=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td style="color:var(--accent);font-weight:600">EVT-2026-'+e.id.slice(4)+'</td>'+
+      '<td><span class="lvl '+e.lvlCls+'">'+e.level+'</span></td>'+
+      '<td>'+e.title+'</td><td>'+e.source+'</td><td>'+e.time+'</td>'+
+      '<td><span class="ei-status '+e.cls+'">'+e.status+'</span></td>'+
+      '<td><button class="ai-entry">AI 研判</button></td>';
+    tr.querySelector('.ai-entry').onclick = ()=>openAssistant(e.id);
+    tbody.appendChild(tr);
+
     const el = document.createElement('div');
     el.className = 'event-item'+(e.id==='EVT-0042'?' active':'');
+    el.dataset.id = e.id;
     el.innerHTML = '<div class="ei-status '+e.cls+'">'+e.status+'</div>'+
       '<div class="ei-time">'+e.time+'</div>'+
       '<div class="ei-title">'+e.title+'</div>'+
       '<div class="ei-source">来源: '+e.source+'</div>';
     el.onclick = ()=>{
-      document.querySelectorAll('.event-item').forEach(x=>x.classList.remove('active'));
-      el.classList.add('active');
-      document.getElementById('tb-event-id').textContent = e.id;
+      setActiveEvent(e.id);
+      syncTopbar(e);
+      addAgentMsg('鉴微AI助手','已切换到事件 <b>'+e.id+' · '+e.title+'</b>。可用顶部场景按钮或输入指令继续研判。');
     };
     list.appendChild(el);
   });
