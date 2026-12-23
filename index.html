@@ -231,7 +231,7 @@ table.evt-table{width:100%;border-collapse:collapse;background:var(--card);borde
   <span class="sep">|</span>
   <span class="tag tag-p1" id="tb-level">中危</span>
   <span class="sep">|</span>
-  <span style="font-size:12px;color:var(--dim)" id="tb-time">2026-12-16 16:30</span>
+  <span style="font-size:12px;color:var(--dim)" id="tb-time">2026-12-23 10:30</span>
   <span style="flex:1"></span>
   <button class="btn" onclick="resetDemo()">重置演示</button>
   <button class="btn" onclick="runScenario(1)">场景1: 降级反转</button>
@@ -340,12 +340,12 @@ const ENGINEERS = [
 
 // History records
 const HISTORY = [
-  {vulnId:'V001',assetId:'AS008',date:'2026-12-10',action:'缓解-限制JNDI',result:'已缓解'},
-  {vulnId:'V001',assetId:'AS008',date:'2026-12-04',action:'缓解-升级日志配置',result:'已缓解'},
-  {vulnId:'V001',assetId:'AS005',date:'2026-12-03',action:'缓解-限制出站',result:'已缓解'},
-  {vulnId:'V001',assetId:'AS002',date:'2026-12-11',action:'缓解-限制JNDI出站',result:'已缓解'},
-  {vulnId:'V001',assetId:'AS002',date:'2026-12-05',action:'缓解-日志配置加固',result:'已缓解'},
-  {vulnId:'V002',assetId:'AS010',date:'2026-12-06',action:'升级Spring版本',result:'已修复'},
+  {vulnId:'V001',assetId:'AS008',date:'2026-12-22',action:'缓解-限制JNDI',result:'已缓解'},
+  {vulnId:'V001',assetId:'AS008',date:'2026-12-21',action:'缓解-升级日志配置',result:'已缓解'},
+  {vulnId:'V001',assetId:'AS005',date:'2026-12-21',action:'缓解-限制出站',result:'已缓解'},
+  {vulnId:'V001',assetId:'AS002',date:'2026-12-22',action:'缓解-限制JNDI出站',result:'已缓解'},
+  {vulnId:'V001',assetId:'AS002',date:'2026-12-21',action:'缓解-日志配置加固',result:'已缓解'},
+  {vulnId:'V002',assetId:'AS010',date:'2026-12-21',action:'升级Spring版本',result:'已修复'},
 ];
 
 // SLA deadlines
@@ -356,12 +356,12 @@ function getSLAHours(vulnId) {
 
 // Main-system event center records (shared with assistant left list)
 const EVENTS = [
-  {id:'EVT-0042',status:'处理中',cls:'ei-active',level:'高危',lvlCls:'high',time:'2026-12-16 16:30',title:'CVE-2025-38472 Log4j RCE批量排查',source:'绿盟RSAS',scenario:4,alert:'ALT-0817',tbLevel:'高危',tbTag:'tag-p0'},
-  {id:'EVT-0041',status:'已处理',cls:'ei-done',level:'高危',lvlCls:'high',time:'2026-12-15 09:15',title:'FastJSON反序列化风险确认',source:'微步在线',scenario:1,alert:'ALT-0812',tbLevel:'高危',tbTag:'tag-p0'},
-  {id:'EVT-0040',status:'已处理',cls:'ei-done',level:'中危',lvlCls:'mid',time:'2026-12-14 14:00',title:'CVE-2025-22109 Spring DoS',source:'奇安信天眼',scenario:2,alert:'ALT-0806',tbLevel:'中危',tbTag:'tag-p1'},
-  {id:'EVT-0039',status:'处理中',cls:'ei-active',level:'中危',lvlCls:'mid',time:'2026-12-16 11:00',title:'多来源漏洞清洗合并任务',source:'人工导入',scenario:3,alert:'无',tbLevel:'中危',tbTag:'tag-p1'},
-  {id:'EVT-0038',status:'已处理',cls:'ei-done',level:'中危',lvlCls:'mid',time:'2026-12-11 10:30',title:'OpenSSL证书验证漏洞排查',source:'绿盟RSAS',scenario:1,alert:'ALT-0790',tbLevel:'中危',tbTag:'tag-p1'},
-  {id:'EVT-0037',status:'已处理',cls:'ei-done',level:'低危',lvlCls:'low',time:'2026-12-08 08:00',title:'Tomcat AJP请求走私评估',source:'奇安信天眼',scenario:1,alert:'ALT-0771',tbLevel:'低危',tbTag:'tag-p2'},
+  {id:'EVT-0042',status:'处理中',cls:'ei-active',level:'高危',lvlCls:'high',time:'2026-12-23 10:30',title:'CVE-2025-38472 Log4j RCE批量排查',source:'绿盟RSAS',scenario:4,alert:'ALT-0817',tbLevel:'高危',tbTag:'tag-p0'},
+  {id:'EVT-0041',status:'已处理',cls:'ei-done',level:'高危',lvlCls:'high',time:'2026-12-22 09:15',title:'FastJSON反序列化风险确认',source:'微步在线',scenario:1,alert:'ALT-0812',tbLevel:'高危',tbTag:'tag-p0'},
+  {id:'EVT-0040',status:'已处理',cls:'ei-done',level:'中危',lvlCls:'mid',time:'2026-12-21 14:00',title:'CVE-2025-22109 Spring DoS',source:'奇安信天眼',scenario:2,alert:'ALT-0806',tbLevel:'中危',tbTag:'tag-p1'},
+  {id:'EVT-0039',status:'处理中',cls:'ei-active',level:'中危',lvlCls:'mid',time:'2026-12-23 09:00',title:'多来源漏洞清洗合并任务',source:'人工导入',scenario:3,alert:'无',tbLevel:'中危',tbTag:'tag-p1'},
+  {id:'EVT-0038',status:'已处理',cls:'ei-done',level:'中危',lvlCls:'mid',time:'2026-12-21 10:30',title:'OpenSSL证书验证漏洞排查',source:'绿盟RSAS',scenario:1,alert:'ALT-0790',tbLevel:'中危',tbTag:'tag-p1'},
+  {id:'EVT-0037',status:'已处理',cls:'ei-done',level:'低危',lvlCls:'low',time:'2026-12-21 08:00',title:'Tomcat AJP请求走私评估',source:'奇安信天眼',scenario:1,alert:'ALT-0771',tbLevel:'低危',tbTag:'tag-p2'},
 ];
 
 /* ========== REPOSITORIES ========== */
@@ -392,7 +392,7 @@ const HistoryRepo = {
 };
 
 function daysSince(dateStr) {
-  const d=new Date(dateStr); const now=new Date('2026-12-16');
+  const d=new Date(dateStr); const now=new Date('2026-12-23');
   return Math.floor((now-d)/(24*3600*1000));
 }
 
@@ -690,7 +690,7 @@ async function scenario2_upgrade() {
   addAgentMsg('处置专家',
     addReasoning([
       {label:'研判思路1:',text:'CVSS 7.5 中危、公开PoC、公网暴露+核心资产 → 基础分中等偏高。但SLA仅剩12小时。'},
-      {label:'研判思路2:',text:'查询历史: 12月6日曾升级Spring版本，本次同类问题再次出现 → 需核查升级是否覆盖全部节点，避免反复缓解。'},
+      {label:'研判思路2:',text:'查询历史: 12月21日曾升级Spring版本，本次同类问题再次出现 → 需核查升级是否覆盖全部节点，避免反复缓解。'},
       {label:'研判思路3:',text:'公网暴露 + 核心业务 + SLA 仅剩 12h → 触发 R3 超时预警，判定 P0，需今天内完成处置。'},
     ], 88, ['1. 公网暴露+核心资产','2. SLA仅剩12h','3. 历史升级未完全消除风险'])
   );
